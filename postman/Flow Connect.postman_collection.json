@@ -1,0 +1,3320 @@
+{
+  "info": {
+    "name": "Flow Connect V1 — suite intégration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Base de démo locale, FLOW_DEMO=true, exécuter dans l’ordre. Les tests n’effectuent aucun paiement réel."
+  },
+  "item": [
+    {
+      "name": "01 — Entreprise",
+      "item": [
+        {
+          "name": "Créer tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organization\": \"Demo {{$guid}}\",\n  \"name\": \"Manager Demo\",\n  \"email\": \"{{$guid}}@example.test\",\n  \"password\": \"DemoPassword!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('company_token', j.data.token);",
+                  "if(pm.response.code === 201) pm.environment.set('org_id', j.data.account.org_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer site",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/sites",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siège\",\n  \"timezone\": \"Africa/Douala\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('site_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Operations\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('department_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Staff Test\",\n  \"email\": \"{{$guid}}@example.test\",\n  \"category\": \"STAFF\",\n  \"site_ids\": [\n    \"{{site_id}}\"\n  ],\n  \"department_id\": \"{{department_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('employee_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer stagiaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Intern Test\",\n  \"category\": \"INTERN\",\n  \"site_ids\": [\n    \"{{site_id}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inviter manuellement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/employees/{{employee_id}}/invitations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"MANUAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('flow_code', j.data.code);",
+                  "if(pm.response.code === 201) pm.environment.set('invitation_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renvoi même code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/invitations/{{invitation_id}}/resend",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "pm.test('Permanent code',()=>pm.expect(j.data.code).to.eql(pm.environment.get('flow_code')));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Horaires",
+      "item": [
+        {
+          "name": "Créer modèle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/schedule/templates",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Staff semaine\",\n  \"timezone\": \"Africa/Douala\",\n  \"grace_minutes\": 10,\n  \"slots\": [\n    {\n      \"weekday\": 1,\n      \"start\": \"08:00\",\n      \"end\": \"17:00\",\n      \"break_minutes\": 60\n    },\n    {\n      \"weekday\": 2,\n      \"start\": \"08:00\",\n      \"end\": \"17:00\",\n      \"break_minutes\": 60\n    },\n    {\n      \"weekday\": 3,\n      \"start\": \"08:00\",\n      \"end\": \"17:00\",\n      \"break_minutes\": 60\n    },\n    {\n      \"weekday\": 4,\n      \"start\": \"08:00\",\n      \"end\": \"17:00\",\n      \"break_minutes\": 60\n    },\n    {\n      \"weekday\": 5,\n      \"start\": \"08:00\",\n      \"end\": \"17:00\",\n      \"break_minutes\": 60\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('template_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Affecter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/schedule/assignments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"template_id\": \"{{template_id}}\",\n  \"scope\": \"ORG\",\n  \"valid_from\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conflit planning",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/schedule/assignments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"template_id\": \"{{template_id}}\",\n  \"scope\": \"ORG\",\n  \"valid_from\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code SCHEDULE_CONFLICT', () => pm.expect(j.error && j.error.code).to.eql('SCHEDULE_CONFLICT'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Mobile",
+      "item": [
+        {
+          "name": "Identifier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/flow/identify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{flow_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/flow/activate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{flow_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 200) pm.environment.set('employee_token', j.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion code permanent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/flow/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{flow_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 200) pm.environment.set('employee_token', j.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Horaire",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employee/schedule?date=2026-12-21"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accès interdit EN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "en"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code FORBIDDEN', () => pm.expect(j.error && j.error.code).to.eql('FORBIDDEN'));",
+                  "pm.test('English text',()=>pm.expect(j.error.message).to.eql('Access denied.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Code invalide FR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/flow/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"wrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code UNAUTHENTICATED', () => pm.expect(j.error && j.error.code).to.eql('UNAUTHENTICATED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — QR et présence",
+      "item": [
+        {
+          "name": "Générer QR statique",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/qr/stations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"site_id\": \"{{site_id}}\",\n  \"mode\": \"STATIC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('station_id', j.data.id);",
+                  "if(pm.response.code === 201) pm.environment.set('terminal_token', j.data.terminal_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Récupérer statique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{terminal_token}}"
+              }
+            ],
+            "url": "{{base_url}}/terminal/current"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 200) pm.environment.set('qr_payload', j.data.payload);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Image PNG",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/qr/stations/{{station_id}}/image"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Binary response', () => pm.expect(pm.response.headers.get('Content-Type')).not.to.include('application/json'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Arrivée",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employee/attendance/scans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payload\": \"{{qr_payload}}\",\n  \"kind\": \"IN\",\n  \"idempotency_key\": \"{{scan_key}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('scan_key',pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 200) pm.environment.set('event_id', j.data.id);",
+                  "if(pm.response.code === 200) pm.environment.set('day_id', j.data.day_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry idempotent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employee/attendance/scans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payload\": \"{{qr_payload}}\",\n  \"kind\": \"IN\",\n  \"idempotency_key\": \"{{scan_key}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "pm.test('Same event',()=>pm.expect(j.data.id).to.eql(pm.environment.get('event_id')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Passer en dynamique",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/qr/stations/{{station_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"DYNAMIC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ancien QR révoqué",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/employee/attendance/scans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payload\": \"{{qr_payload}}\",\n  \"kind\": \"OUT\",\n  \"idempotency_key\": \"{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code QR_INVALID', () => pm.expect(j.error && j.error.code).to.eql('QR_INVALID'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "QR dynamique 30s",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{terminal_token}}"
+              }
+            ],
+            "url": "{{base_url}}/terminal/current"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 200) pm.environment.set('qr_payload', j.data.payload);",
+                  "pm.test('TTL',()=>pm.expect(j.data.expires_in).to.be.within(1,30));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employee/attendance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statistiques",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employee/statistics"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 — Rapports",
+      "item": [
+        {
+          "name": "Registre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/reports/attendance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Générer csv",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/exports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"csv\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('export_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Télécharger csv",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/exports/{{export_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Binary response', () => pm.expect(pm.response.headers.get('Content-Type')).not.to.include('application/json'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Générer xlsx",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/exports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"xlsx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('export_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Télécharger xlsx",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/exports/{{export_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Binary response', () => pm.expect(pm.response.headers.get('Content-Type')).not.to.include('application/json'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Générer pdf",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/exports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('export_id', j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Télécharger pdf",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/exports/{{export_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Binary response', () => pm.expect(pm.response.headers.get('Content-Type')).not.to.include('application/json'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modèle import Excel",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/imports/employees/template"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Binary response', () => pm.expect(pm.response.headers.get('Content-Type')).not.to.include('application/json'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 — RH et workflows avancés",
+      "item": [
+        {
+          "name": "Créer gestionnaire RH",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/hr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"RH Demo\",\n  \"email\": \"{{hr_email}}\",\n  \"password\": \"DemoPassword!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('hr_email',pm.variables.replaceIn('{{$guid}}')+'@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===201)pm.environment.set('hr_id',j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste rôles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/roles"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Limiter accès RH",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/roles/{{hr_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissions\": [\n    \"employees.read\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RH login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{hr_email}}\",\n  \"password\": \"DemoPassword!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===200)pm.environment.set('hr_token',j.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RH lecture",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hr_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RH export interdit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hr_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/exports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"csv\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code',()=>pm.expect(j.error && j.error.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Horaire fractionné",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/schedule/templates",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Split\",\n  \"timezone\": \"Africa/Douala\",\n  \"grace_minutes\": 5,\n  \"slots\": [\n    {\n      \"weekday\": 1,\n      \"start\": \"08:00\",\n      \"end\": \"12:00\",\n      \"break_minutes\": 0\n    },\n    {\n      \"weekday\": 1,\n      \"start\": \"14:00\",\n      \"end\": \"18:00\",\n      \"break_minutes\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===201)pm.environment.set('split_id',j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Affectation membre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/schedule/assignments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scope\": \"MEMBER\",\n  \"target\": \"{{employee_id}}\",\n  \"template_id\": \"{{split_id}}\",\n  \"valid_from\": \"2026-12-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===201)pm.environment.set('assignment_id',j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fin affectation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/schedule/assignments/{{assignment_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valid_to\": \"2027-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jour non travaillé",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/schedule/overrides",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"{{employee_id}}\",\n  \"work_date\": \"2026-12-22\",\n  \"type\": \"OFF\",\n  \"break_minutes\": 0,\n  \"reason\": \"Demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Demande export asynchrone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/export-jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"format\": \"csv\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 202',()=>pm.response.to.have.status(202));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===202)pm.environment.set('export_job_id',j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statut export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/export-jobs/{{export_job_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Support entreprise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/support/tickets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Demo\",\n  \"message\": \"Test API\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===201)pm.environment.set('ticket_id',j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Réponse support",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/support/tickets/{{ticket_id}}/replies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Information complémentaire\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste réponses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/support/tickets/{{ticket_id}}/replies"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notification pointage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employee/notifications"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Locale profil",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/me/locale",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locale\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhook non signé",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/webhooks/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code',()=>pm.expect(j.error && j.error.code).to.eql('UNAUTHENTICATED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 — Isolation",
+      "item": [
+        {
+          "name": "Créer autre tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organization\": \"Other {{$guid}}\",\n  \"name\": \"Other Admin\",\n  \"email\": \"{{$guid}}@example.test\",\n  \"password\": \"DemoPassword!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 201) pm.environment.set('other_token', j.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employé inter-tenant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{other_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/employees/{{employee_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code NOT_FOUND', () => pm.expect(j.error && j.error.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suspendre employé",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/employees/{{employee_id}}/suspend",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Session révoquée",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": "{{base_url}}/employee/attendance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code UNAUTHENTICATED', () => pm.expect(j.error && j.error.code).to.eql('UNAUTHENTICATED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 — Super-admin (seed démo requis)",
+      "item": [
+        {
+          "name": "Login démo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code === 200) pm.environment.set('admin_token', j.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/overview"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "organizations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/organizations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/users"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "plans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/plans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/subscriptions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "audit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/audit"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "intelligence",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/intelligence"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tickets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/tickets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employeur interdit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/overview"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "let j; try { j = pm.response.json(); } catch(e) { j = {}; }",
+                  "pm.test('Envelope', () => pm.expect(j.success).to.eql(false));",
+                  "pm.test('Error code FORBIDDEN', () => pm.expect(j.error && j.error.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer roadmap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/roadmap",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo\",\n  \"description\": \"Test roadmap\",\n  \"status\": \"PLANNED\",\n  \"priority\": \"HIGH\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===201)pm.environment.set('roadmap_id',j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier roadmap",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/roadmap/{{roadmap_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister roadmap",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/roadmap"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paramètre plateforme",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"platform_name\",\n  \"value\": \"Flow Connect\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lire paramètres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/settings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer offre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{$guid}}\",\n  \"name\": \"Test plan\",\n  \"price_minor\": 2000,\n  \"currency\": \"XAF\",\n  \"max_members\": 100,\n  \"max_sites\": 10,\n  \"dynamic\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===201)pm.environment.set('plan_id',j.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Versionner offre",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/plans/{{plan_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price_minor\": 2200,\n  \"features\": {\n    \"exports\": true,\n    \"imports\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historique versions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": "{{base_url}}/admin/plans/{{plan_id}}/versions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Checkout démo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/company/billing/checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": \"{{plan_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));",
+                  "if(pm.response.code===201)pm.environment.set('payment_id',j.data.id);",
+                  "pm.test('Mode simulation explicite',()=>pm.expect(j.data.mode).to.eql('DEMO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste paiements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": "{{base_url}}/company/billing/payments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Répondre ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/support/tickets/{{ticket_id}}/replies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Réponse du support\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clôturer ticket",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Locale",
+                "value": "fr"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/admin/tickets/{{ticket_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "let j;try{j=pm.response.json()}catch(e){j={}};",
+                  "pm.test('Envelope',()=>pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
