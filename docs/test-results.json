@@ -1,0 +1,481 @@
+{
+  "environment": "PHP 8.4.28 / Laravel 12 / SQLite local / données fictives",
+  "requests": 78,
+  "assertions": 170,
+  "failures": 0,
+  "phpunit": {
+    "tests": 9,
+    "assertions": 59,
+    "failures": 0
+  },
+  "results": [
+    {
+      "request": "Créer tenant",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Créer site",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Créer service",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Créer staff",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Créer stagiaire",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Inviter manuellement",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Renvoi même code",
+      "status": 201,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Créer modèle",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Affecter",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Conflit planning",
+      "status": 409,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Identifier",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Activer",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Connexion code permanent",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Horaire",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Accès interdit EN",
+      "status": 403,
+      "assertions": 4,
+      "failures": 0
+    },
+    {
+      "request": "Code invalide FR",
+      "status": 401,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Générer QR statique",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Récupérer statique",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Image PNG",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Arrivée",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Retry idempotent",
+      "status": 200,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Passer en dynamique",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Ancien QR révoqué",
+      "status": 422,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "QR dynamique 30s",
+      "status": 200,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Historique",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Statistiques",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Registre",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Générer csv",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Télécharger csv",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Générer xlsx",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Télécharger xlsx",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Générer pdf",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Télécharger pdf",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Modèle import Excel",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Créer gestionnaire RH",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Liste rôles",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Limiter accès RH",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "RH login",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "RH lecture",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "RH export interdit",
+      "status": 403,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Horaire fractionné",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Affectation membre",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Fin affectation",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Jour non travaillé",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Demande export asynchrone",
+      "status": 202,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Statut export",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Support entreprise",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Réponse support",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Liste réponses",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Notification pointage",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Locale profil",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Webhook non signé",
+      "status": 401,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Créer autre tenant",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Employé inter-tenant",
+      "status": 404,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Suspendre employé",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Session révoquée",
+      "status": 401,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Login démo",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "overview",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "organizations",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "users",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "plans",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "subscriptions",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "audit",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "intelligence",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "tickets",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Employeur interdit",
+      "status": 403,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Créer roadmap",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Modifier roadmap",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Lister roadmap",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Paramètre plateforme",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Lire paramètres",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Créer offre",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Versionner offre",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Historique versions",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Checkout démo",
+      "status": 201,
+      "assertions": 3,
+      "failures": 0
+    },
+    {
+      "request": "Liste paiements",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Répondre ticket",
+      "status": 201,
+      "assertions": 2,
+      "failures": 0
+    },
+    {
+      "request": "Clôturer ticket",
+      "status": 200,
+      "assertions": 2,
+      "failures": 0
+    }
+  ]
+}
