@@ -1,5 +1,7 @@
 <?php
+
+use App\Http\Controllers\Employee\NotificationController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Employee\AttendanceController as C;
-Route::get('notifications',[C::class,'notifications']);
-Route::patch('notifications/{id}',[C::class,'read']);
+
+Route::get('notifications', [NotificationController::class, 'index']);
+Route::patch('notifications/{id}', [NotificationController::class, 'read']);

@@ -1185,40 +1185,6 @@
         ]
       }
     },
-    "/api/v1/company/billing/cancel": {
-      "post": {
-        "operationId": "BillingController_cancel_post__api_v1_company_billing_cancel",
-        "summary": "BillingController@cancel",
-        "tags": [
-          "company"
-        ],
-        "responses": {
-          "200": {
-            "description": "Succès JSON ou fichier selon route"
-          },
-          "201": {
-            "description": "Création"
-          },
-          "202": {
-            "description": "Tâche acceptée"
-          },
-          "401": {
-            "description": "Authentification requise"
-          },
-          "403": {
-            "description": "Accès interdit"
-          },
-          "422": {
-            "description": "Validation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
     "/api/v1/company/billing/checkout": {
       "post": {
         "operationId": "BillingController_checkout_post__api_v1_company_billing_checkout",
@@ -2324,6 +2290,38 @@
             "bearerAuth": []
           }
         ]
+      },
+      "get": {
+        "operationId": "OrganizationController_showLogo_get__api_v1_company_profile_logo",
+        "summary": "OrganizationController@showLogo",
+        "tags": [
+          "company"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/company/qr/stations": {
@@ -2513,6 +2511,96 @@
       "get": {
         "operationId": "QrController_image_get__api_v1_company_qr_stations__id__image",
         "summary": "QrController@image",
+        "tags": [
+          "company"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/company/qr/stations/{id}/poster": {
+      "get": {
+        "operationId": "QrController_poster_get__api_v1_company_qr_stations__id__poster",
+        "summary": "QrController@poster",
+        "tags": [
+          "company"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/company/qr/stations/{id}/token": {
+      "post": {
+        "operationId": "QrController_rotateToken_post__api_v1_company_qr_stations__id__token",
+        "summary": "QrController@rotateToken",
         "tags": [
           "company"
         ],
@@ -3257,6 +3345,40 @@
         ]
       }
     },
+    "/api/v1/employee/attendance/next": {
+      "get": {
+        "operationId": "AttendanceController_next_get__api_v1_employee_attendance_next",
+        "summary": "AttendanceController@next",
+        "tags": [
+          "employee"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/employee/attendance/scans": {
       "post": {
         "operationId": "AttendanceController_scan_post__api_v1_employee_attendance_scans",
@@ -3913,6 +4035,200 @@
                 "type": "object"
               },
               "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/promos": {
+      "get": {
+        "operationId": "PromoController_index_get__api_v1_admin_promos",
+        "summary": "PromoController@index",
+        "tags": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PromoController_create_post__api_v1_admin_promos",
+        "summary": "PromoController@create",
+        "tags": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "code": "{{$guid}}",
+                "name": "Test plan",
+                "price_minor": 2000,
+                "currency": "XAF",
+                "max_members": 100,
+                "max_sites": 10,
+                "dynamic": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/promos/{id}": {
+      "patch": {
+        "operationId": "PromoController_update_patch__api_v1_admin_promos__id_",
+        "summary": "PromoController@update",
+        "tags": [
+          "admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "price_minor": 2200,
+                "features": {
+                  "exports": true,
+                  "imports": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company/billing/promo": {
+      "post": {
+        "operationId": "BillingController_promo_post__api_v1_company_billing_promo",
+        "summary": "BillingController@promo",
+        "tags": [
+          "company"
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès JSON ou fichier selon route"
+          },
+          "201": {
+            "description": "Création"
+          },
+          "202": {
+            "description": "Tâche acceptée"
+          },
+          "401": {
+            "description": "Authentification requise"
+          },
+          "403": {
+            "description": "Accès interdit"
+          },
+          "422": {
+            "description": "Validation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "plan_id": "{{plan_id}}"
+              }
             }
           }
         }

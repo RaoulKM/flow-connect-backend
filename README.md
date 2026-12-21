@@ -17,7 +17,7 @@ php artisan migrate --seed
 php artisan route:list --path=api
 php artisan serve
 ```
-Autre terminal : `php artisan schedule:work` pour traiter les notifications sortantes et les exports, ou commandes `php artisan flow:deliver`, `php artisan flow:export-jobs`, `php artisan flow:close-day YYYY-MM-DD`, `php artisan flow:purge-exports`.
+Autre terminal : `php artisan schedule:work` pour traiter les notifications sortantes et les exports, ou commandes `php artisan flow:deliver`, `php artisan flow:export-jobs`, `php artisan flow:close-day YYYY-MM-DD`, `php artisan flow:purge-exports`, `php artisan flow:billing-reminders`, `php artisan flow:reminders` (rappels de pointage, chaque minute).
 Production : servir public/ derrière HTTPS ; configurer un cache partagé, la sauvegarde, l'observabilité et cron `php artisan schedule:run` chaque minute ; créer un admin avec `php artisan flow:create-admin admin@votre-domaine`.
 
 ## Organisation par rôle et lot
@@ -25,8 +25,8 @@ Production : servir public/ derrière HTTPS ; configurer un cache partagé, la s
 app/Http/Controllers/
   Auth/                  AuthController, SecurityController
   Company/               Organization, Access, QR, Billing
-  HR/                    Employee, Schedule, Report, ExportJob
-  Employee/              Attendance
+  HR/                    Employee, Schedule, Report, Correction, Import, ExportJob
+  Employee/              Attendance, Notification
   Terminal/              Terminal
   SuperAdmin/            Admin, Platform
   PublicSite/            Public, Support
@@ -41,10 +41,12 @@ routes/
   super-admin/index.php  -> administration.php, saas.php, intelligence.php, plateforme.php
   public/index.php
   webhooks/index.php
-  console.php
+  console.php            planification seulement
+app/Console/Commands/    CloseDay, PurgeExports, CreateAdmin, Deliver, RunExportJobs
 app/Services/
   Auth/                  AuthService, MfaService
-  HR/                    ScheduleService, PermissionService, DeliveryService
+  HR/                    ScheduleService, PermissionService, DeliveryService, AttendanceExportService
+  Employee/              ScanService (règles de pointage)
   Company/               BillingService
   Terminal/              QrService
 lang/fr/errors.php        codes publics et messages localisés

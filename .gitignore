@@ -5,3 +5,5 @@
 /bootstrap/cache/*.php
 /.phpunit.cache
 /database/*.sqlite
+/storage/framework/cache/data/*/
+/storage/framework/views/*.php
