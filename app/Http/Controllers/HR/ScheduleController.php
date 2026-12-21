@@ -31,7 +31,7 @@ class ScheduleController
         ]);
         foreach ($v['slots'] as $slot) {
             if ($slot['start'] === $slot['end'] || $slot['break_minutes'] >= $this->s->minutes($slot['start'], $slot['end'])) {
-                Api::fail('schedule_conflict');
+                Api::fail('slot_invalid');
             }
         }
         $intervals = [];
@@ -42,7 +42,7 @@ class ScheduleController
             foreach ($intervals as [$a,$b]) {
                 foreach ([-10080, 0, 10080] as $shift) {
                     if ($start < $b + $shift && $end > $a + $shift) {
-                        Api::fail('schedule_conflict');
+                        Api::fail('slot_overlap');
                     }
                 }
             }$intervals[] = [$start, $end];
@@ -92,7 +92,7 @@ class ScheduleController
         $id = DB::transaction(function () use ($r, $v, $target) {
             DB::table('organizations')->where('id', Store::org($r))->lockForUpdate()->first();
             if (Store::scoped($r, 'schedule_assignments')->where('scope', $v['scope'])->where('target', $target)->where('valid_from', '<=', $v['valid_to'] ?? '9999-12-31')->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', $v['valid_from']))->exists()) {
-                Api::fail('schedule_conflict', 409);
+                Api::fail('assignment_overlap', 409);
             }
 
             return Store::add('schedule_assignments', ['org_id' => Store::org($r)] + $v);
@@ -106,7 +106,7 @@ class ScheduleController
         $a = Store::get($r, 'schedule_assignments', $id);
         $v = $r->validate(['valid_to' => 'required|date_format:Y-m-d']);
         if ($v['valid_to'] < $a->valid_from || ($a->valid_to && $v['valid_to'] > $a->valid_to)) {
-            Api::fail('schedule_conflict');
+            Api::fail('assignment_end_invalid');
         }Store::scoped($r, 'schedule_assignments')->where('id', $id)->update($v);
         Store::audit($r, 'assignment_end', 'schedule_assignments', $id);
 
@@ -131,7 +131,7 @@ class ScheduleController
         ]);
         Store::get($r, 'accounts', $v['account_id']);
         if ($v['type'] === 'WORK' && ($v['start'] === $v['end'] || $v['break_minutes'] >= $this->s->minutes($v['start'], $v['end']))) {
-            Api::fail('schedule_conflict');
+            Api::fail('slot_invalid');
         }$id = Store::add('schedule_overrides', ['org_id' => Store::org($r)] + $v);
 
         return Api::ok(['id' => $id], 'created', 201);
