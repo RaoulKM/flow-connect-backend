@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Services\Auth\AuthService;
+use App\Services\Auth\GoogleService;
 use App\Services\Auth\MfaService;
 use App\Support\Api;
 use App\Support\Store;
@@ -16,10 +17,7 @@ class AuthController
 
     public function register(Request $r)
     {
-        $open = DB::table('platform_settings')->where('key', 'registration_open')->value('value');
-        if ($open !== null && ! json_decode($open, true)) {
-            Api::fail('forbidden', 403);
-        }
+        $this->registrationOpen();
         $v = $r->validate([
             'organization' => 'required|string|max:150',
             'name' => 'required|string|max:120',
@@ -28,7 +26,57 @@ class AuthController
             'timezone' => 'sometimes|timezone',
             'locale' => 'sometimes|in:fr,en',
         ]);
-        $result = DB::transaction(function () use ($v) {
+
+        return Api::ok($this->createCompany(['password' => Hash::make($v['password'])] + $v), 'created', 201);
+    }
+
+    /** Connexion, ou création de l'entreprise si organization est fourni, avec un jeton Google. */
+    public function google(Request $r, GoogleService $google)
+    {
+        $v = $r->validate([
+            'credential' => 'required|string|max:4096',
+            'otp' => 'nullable|string|size:6',
+            'organization' => 'sometimes|string|max:150',
+            'timezone' => 'sometimes|timezone',
+            'locale' => 'sometimes|in:fr,en',
+        ]);
+        $g = $google->verify($v['credential']);
+        $a = DB::table('accounts')->where('google_sub', $g->sub)->first() ?? DB::table('accounts')->where('email', $g->email)->first();
+        if ($a?->google_sub && $a->google_sub !== $g->sub) {
+            Api::fail('unauthenticated', 401); // E-mail déjà lié à un autre compte Google.
+        }
+        if (! $a) {
+            if (! isset($v['organization'])) {
+                Api::fail('google_no_account', 404);
+            }
+            $this->registrationOpen();
+
+            return Api::ok($this->createCompany(['name' => $g->name ?? strstr($g->email, '@', true), 'email' => $g->email, 'password' => null, 'google_sub' => $g->sub] + $v), 'created', 201);
+        }
+        if (! in_array($a->role, ['COMPANY_ADMIN', 'HR', 'SUPER_ADMIN'], true) || $a->status !== 'ACTIVE' || ($a->org_id && ! DB::table('organizations')->where('id', $a->org_id)->where('status', 'ACTIVE')->exists())) {
+            Api::fail('unauthenticated', 401);
+        }
+        app(MfaService::class)->require($a, $v['otp'] ?? null);
+        if (! $a->google_sub) {
+            // Google garantit cet e-mail (email_verified) : le compte existant lui est désormais lié.
+            DB::table('accounts')->where('id', $a->id)->update(['google_sub' => $g->sub, 'updated_at' => now()]);
+        }
+
+        return Api::ok($this->auth->token($a), 'login');
+    }
+
+    private function registrationOpen(): void
+    {
+        $open = DB::table('platform_settings')->where('key', 'registration_open')->value('value');
+        if ($open !== null && ! json_decode($open, true)) {
+            Api::fail('forbidden', 403);
+        }
+    }
+
+    /** Entreprise et son administrateur ; password est déjà haché, ou null pour un compte Google. */
+    private function createCompany(array $v): array
+    {
+        return DB::transaction(function () use ($v) {
             $org = Store::add('organizations', [
                 'code' => strtoupper(bin2hex(random_bytes(8))),
                 'name' => $v['organization'],
@@ -41,15 +89,14 @@ class AuthController
                 'role' => 'COMPANY_ADMIN',
                 'name' => $v['name'],
                 'email' => strtolower($v['email']),
-                'password' => Hash::make($v['password']),
+                'password' => $v['password'],
+                'google_sub' => $v['google_sub'] ?? null,
                 'status' => 'ACTIVE',
             ]);
             Store::event($org, 'org_created');
 
             return $this->auth->token(DB::table('accounts')->find($id));
         });
-
-        return Api::ok($result, 'created', 201);
     }
 
     public function login(Request $r)

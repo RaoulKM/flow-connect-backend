@@ -10,6 +10,8 @@ Copy-Item .env.example .env
 php artisan key:generate
 php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 ```
+Connexion Google (facultatif) : dans console.cloud.google.com, créer un ID client OAuth « Application Web », ajouter les origines JavaScript autorisées (http://localhost, http://localhost:5173, puis le domaine du site en https), et mettre cet ID dans GOOGLE_CLIENT_ID (backend) et VITE_GOOGLE_CLIENT_ID (site). Aucun secret client n'est nécessaire.
+
 Renseigner FLOW_HMAC_KEY avec la valeur générée et DB_* pour PostgreSQL. Utiliser une base neuve (ou sauvegarder et migrer une base existante). Pour le développement SQLite : créer database/database.sqlite et mettre DB_CONNECTION=sqlite, DB_DATABASE au chemin absolu.
 En local, FLOW_DEMO=true, FLOW_INVITATION_DELIVERY=demo ; le seed crée un administrateur de démonstration et une offre fictive. Ne jamais activer FLOW_DEMO ni reprendre les secrets fictifs en production.
 ```powershell

@@ -4233,6 +4233,69 @@
           }
         }
       }
+    },
+    "/api/v1/auth/google": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Connexion ou inscription avec Google",
+        "description": "credential = jeton du bouton « Se connecter avec Google ». 404 GOOGLE_NO_ACCOUNT si aucun compte ; avec organization, crée l'entreprise (201).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "credential"
+                ],
+                "properties": {
+                  "credential": {
+                    "type": "string"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 6
+                  },
+                  "organization": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string",
+                    "enum": [
+                      "fr",
+                      "en"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Connecté"
+          },
+          "201": {
+            "description": "Entreprise créée"
+          },
+          "401": {
+            "description": "Jeton refusé, ou MFA_REQUIRED"
+          },
+          "404": {
+            "description": "GOOGLE_NO_ACCOUNT"
+          },
+          "503": {
+            "description": "GOOGLE_CLIENT_ID absent"
+          }
+        }
+      }
     }
   },
   "components": {

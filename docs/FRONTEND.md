@@ -5,7 +5,7 @@ Toutes les URL commencent par /api/v1. Envoyer Accept: application/json, X-Local
 
 - Public : /plans, /contact ; /auth/register crée entreprise + administrateur.
 - Employé : /auth/flow/identify, puis /auth/flow/activate ou /auth/flow/login pour un compte actif. Le code reste permanent, sauf rotation exceptionnelle par admin. Le jeton de session (12 h) est distinct du code ; stocker dans Keychain/Keystore. /auth/refresh effectue une rotation ; /auth/logout révoque. /me expose le profil ; /me/locale change les préférences.
-- Employeur/RH : /auth/login, mot de passe et OTP si MFA activée. /company/roles et permissions pour l'employeur administrateur. Les permissions RH viennent du login. Les URL RH restent sous /company/ pour la compatibilité, mais code et routes sont dans le dossier HR / hr/.
+- Employeur/RH : /auth/login, mot de passe et OTP si MFA activée. Ou POST /auth/google {credential, otp?} avec le jeton du bouton Google : 404 GOOGLE_NO_ACCOUNT si aucun compte, et avec organization (+ timezone, locale) le compte entreprise est créé (201). Un compte existant est lié à Google à sa première connexion si l'e-mail correspond ; les employés restent sur leur code. /company/roles et permissions pour l'employeur administrateur. Les permissions RH viennent du login. Les URL RH restent sous /company/ pour la compatibilité, mais code et routes sont dans le dossier HR / hr/.
 - Terminal : jeton spécifique en Authorization Bearer. /terminal/current renvoie payload / TTL ; /terminal/image renvoie PNG, rafraîchir à l'échéance. Ne jamais utiliser le code de connexion d'un membre pour le terminal.
 - Super-admin : /auth/login, routes /admin/… ; aucune donnée RH détaillée accessible dans les listes globales.
 

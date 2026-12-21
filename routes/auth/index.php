@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->middleware('throttle:flow-auth')->group(function () {
     Route::post('register', [C::class, 'register']);
     Route::post('login', [C::class, 'login']);
+    Route::post('google', [C::class, 'google']);
     Route::post('flow/identify', [C::class, 'identify']);
     Route::post('flow/activate', [C::class, 'activate']);
     Route::post('flow/login', [C::class, 'flowLogin']);

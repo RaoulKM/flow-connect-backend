@@ -10,6 +10,7 @@ return [
     'rate_limit' => 'Trop de tentatives.',
     'request_error' => 'Requête impossible.',
     'internal' => 'Erreur interne.',
+    'google_no_account' => 'Aucun compte Flow Connect n’utilise ce compte Google. Créez votre entreprise, ou connectez-vous avec votre e-mail.',
     'configuration' => 'Service non configuré.',
     'qr_invalid' => 'QR code invalide ou expiré.',
     'site_denied' => 'Site non autorisé.',

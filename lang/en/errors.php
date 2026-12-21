@@ -10,6 +10,7 @@ return [
     'rate_limit' => 'Too many attempts.',
     'request_error' => 'Request failed.',
     'internal' => 'Internal error.',
+    'google_no_account' => 'No Flow Connect account uses this Google account. Create your company, or sign in with your email.',
     'configuration' => 'Service not configured.',
     'qr_invalid' => 'Invalid or expired QR code.',
     'site_denied' => 'Site not authorized.',
